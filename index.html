@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>Warung Nusantara</title>
+    <link rel="icon" href="data:,">
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #16141B; color: #F2EEF0;
+                   font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+      /* 16:9 box that fits the window (letterboxed on the plum background). */
+      #frame { position: relative; width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16)); }
+      #unity-canvas { width: 100%; height: 100%; display: block; background: #16141B; outline: none; }
+      #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+      #loading h1 { margin: 0; font-size: clamp(28px, 5vw, 64px); letter-spacing: 0.04em; font-weight: 900; }
+      #bar { width: min(420px, 60%); height: 10px; background: #2A2631; border-radius: 5px; overflow: hidden; }
+      #fill { width: 0%; height: 100%; background: #F0525A; transition: width 0.2s; }
+      #hint { font-size: 14px; color: #8C8796; }
+      #fs { position: absolute; right: 6px; top: 6px; background: rgba(30,27,36,0.8); color: #F2EEF0; border: 1px solid #3a3542;
+            border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; display: none; opacity: 0.3; transition: opacity 0.2s; }
+      #fs:hover { border-color: #F0525A; opacity: 1; }
+      #error { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; color: #F0525A; font-size: 15px; }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="frame">
+        <canvas id="unity-canvas" tabindex="-1"></canvas>
+        <div id="loading">
+          <h1>Warung Nusantara</h1>
+          <div id="bar"><div id="fill"></div></div>
+          <div id="hint">Loading… (best in a desktop browser · keyboard, mouse or gamepad)</div>
+        </div>
+        <div id="error"></div>
+        <button id="fs" type="button">Fullscreen</button>
+      </div>
+    </div>
+    <script src="Build/WarungNusantara.loader.js"></script>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5); // sharp enough on Retina, lighter for the VRoid cast
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/WarungNusantara.data.unityweb",
+        frameworkUrl: "Build/WarungNusantara.framework.js.unityweb",
+        codeUrl: "Build/WarungNusantara.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Warung Nusantara",
+        productVersion: "0.1.0",
+        autoSyncPersistentDataPath: true, // the save file (persistentDataPath) is written to IndexedDB right away
+        devicePixelRatio: dpr,
+      }, function (progress) {
+        document.querySelector("#fill").style.width = Math.round(progress * 100) + "%";
+      }).then(function (unityInstance) {
+        document.querySelector("#loading").style.display = "none";
+        var fs = document.querySelector("#fs");
+        fs.style.display = "block";
+        fs.onclick = function () { unityInstance.SetFullscreen(1); };
+        canvas.focus();
+      }).catch(function (message) {
+        document.querySelector("#error").textContent = message;
+      });
+    </script>
+  </body>
+</html>
